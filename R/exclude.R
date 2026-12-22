@@ -97,7 +97,9 @@ init_exclude <- function(data,
                          statistics = function(data) { list(count = nrow(data)) },
                          what = "Original data") {
   #force(statistics)
-  .GlobalEnv[[".Exclude"]][[".current_e_name"]] <- e_name  # Set the name of the current exclude object
+  #.GlobalEnv[[".Exclude"]][[".current_e_name"]] <- e_name  # Set the name of the current exclude object
+  set_current_name(e_name)
+  
   e <- new_exclude(data, statistics)
   #str(e)
   e <- update(e, data, what)                               # Initial measurement of the statistics
@@ -130,7 +132,7 @@ exclude <- function(data,
   force(data)   # This is needed to prevent lazy evaluation, which breaks the side-effect
               # of setting a global variable.
   if (is.null(e_name))
-    e_name <- .GlobalEnv[[".Exclude"]]$.current_e_name
+    e_name <- get_current_name()
   e <- .GlobalEnv[[".Exclude"]][[e_name]]
   
   e <- update(e, data, what)    # Compute and store an exclusion into the object
@@ -161,7 +163,7 @@ exclude <- function(data,
 #' invisible(exclude:::push(old, "default"))  # Only needed in the help page. Restore environment.
 get_exclude <- function(e_name=NULL) {
   if (is.null(e_name))
-    e_name <- .GlobalEnv[[".Exclude"]]$.current_e_name
+    e_name <- get_current_name()
   .GlobalEnv[[".Exclude"]][[e_name]]
 }
 
@@ -190,7 +192,7 @@ print.exclude <- function(x, ...) {
 # Write the exclusion messages to a file.
 dump_exclude <- function(filename, e_name=NULL) {
   if (is.null(e_name))
-    e_name <- .GlobalEnv[[".Exclude"]]$.current_e_name
+    e_name <- get_current_name()
   writeLines(.GlobalEnv[[".Exclude"]][[e_name]]$.log, filename)
 }
 
@@ -384,9 +386,17 @@ ls <- function() {
   setdiff(names(.GlobalEnv[[".Exclude"]]), ".current_e_name")
 }
 
+get_current_name <- function() {
+  .GlobalEnv[[".Exclude"]]$.current_e_name
+}
+
+set_current_name <- function(e_name) {
+  .GlobalEnv[[".Exclude"]][[".current_e_name"]] <- e_name
+}
+
 pop <- function(e_name=NULL) {
   if (is.null(e_name))
-    e_name <- .GlobalEnv[[".Exclude"]]$.current_e_name
+    e_name <- get_current_name()
   e <- .GlobalEnv[[".Exclude"]][[e_name]]
   #rm(ename, envir=.GlobalEnv[[".Exclude"]])
   .GlobalEnv[[".Exclude"]][[e_name]] <- NULL
@@ -395,7 +405,7 @@ pop <- function(e_name=NULL) {
 
 push <- function(e, e_name=NULL) {
   if (is.null(e_name))
-    e_name <- .GlobalEnv[[".Exclude"]]$.current_e_name
+    e_name <- get_current_name()
   old <- .GlobalEnv[[".Exclude"]][[e_name]]
   .GlobalEnv[[".Exclude"]][[e_name]] <- e
   old
