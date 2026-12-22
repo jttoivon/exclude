@@ -6,11 +6,12 @@
 # * DONE Use some data from base instead of ggplot2::mpg
 # * Maybe add an option that disables exclude completely
 # * The examples still modify the name of the current exclude object. Fix this. 
-#   Maybe define store_state() and  restore_state() functions.
+# * DONE Maybe define store_state() and restore_state() functions. Added get_exclude() and set_exclude()
 # * Why get_exclude() function has different default value for parameter e_name
 #    than functions init_exclude() and exclude()? That was on purpose,
-#    but should excluded() function change the .current_e_name if e_name is not null?
+#    but should exclude() function change the .current_e_name if e_name is not null?
 # * DONE Use package's namespace instead of global namespace for storing objects.
+# * Is the reference/value semantics chosen correctly?
 
 
 #' A constructor for the exclude class.
@@ -169,6 +170,22 @@ get_exclude <- function(e_name=NULL) {
   if (is.null(e_name))
     e_name <- get_current_name()
   get_object(e_name)
+}
+
+#' Store an exclude object by the given name
+#'
+#' @param e An exclude object
+#' @param e_name A string. Object will be stored under this name
+#' @param current A boolean value. Set also the current name.
+#'
+#' @returns NULL
+#' @export
+#'
+#' @examples
+set_exclude <- function(e, e_name, current = FALSE) {
+  set_object(e, e_name)
+  if (current) set_current_name(e_name)
+  invisible(NULL)
 }
 
 #' Print the exclude object
