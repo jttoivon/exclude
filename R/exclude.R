@@ -10,7 +10,7 @@
 # * Why get_exclude() function has different default value for parameter e_name
 #    than functions init_exclude() and exclude()? That was on purpose,
 #    but should excluded() function change the .current_e_name if e_name is not null?
-# * Use package's namespace instead of global namespace for storing objects.
+# * DONE Use package's namespace instead of global namespace for storing objects.
 
 
 #' A constructor for the exclude class.
@@ -197,7 +197,7 @@ print.exclude <- function(x, ...) {
 dump_exclude <- function(filename, e_name=NULL) {
   if (is.null(e_name))
     e_name <- get_current_name()
-  writeLines(get_object(ename)$.log, filename)
+  writeLines(get_object(e_name)$.log, filename)
 }
 
 #' Convert an exclude object to tibble
@@ -391,19 +391,19 @@ ls <- function() {
 }
 
 get_current_name <- function() {
-  .GlobalEnv[[".Exclude"]]$.current_e_name
+  exclude_pkg_env[[".Exclude"]]$.current_e_name
 }
 
 set_current_name <- function(e_name) {
-  .GlobalEnv[[".Exclude"]][[".current_e_name"]] <- e_name
+  exclude_pkg_env[[".Exclude"]][[".current_e_name"]] <- e_name
 }
 
 get_object <- function(e_name) {
-  .GlobalEnv[[".Exclude"]][[e_name]]
+  exclude_pkg_env[[".Exclude"]][[e_name]]
 }
 
 set_object <- function(object, e_name) {
-  .GlobalEnv[[".Exclude"]][[e_name]] <- object
+  exclude_pkg_env[[".Exclude"]][[e_name]] <- object
 }
 
 pop <- function(e_name=NULL) {
