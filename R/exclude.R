@@ -5,7 +5,7 @@
 # * DONE Can exclude be made to work for vectors in addition to dataframe?
 # * DONE Use some data from base instead of ggplot2::mpg
 # * Maybe add an option that disables exclude completely
-# * The examples still modify the name of the currect exclude object. Fix this. 
+# * The examples still modify the name of the current exclude object. Fix this. 
 #   Maybe define store_state() and  restore_state() functions.
 # * Why get_exclude() function has different default value for parameter e_name
 #    than functions init_exclude() and exclude()? That was on purpose,
@@ -104,7 +104,10 @@ init_exclude <- function(data,
   #str(e)
   e <- update(e, data, what)                               # Initial measurement of the statistics
   #str(e)
-  .GlobalEnv[[".Exclude"]][[e_name]] <- e                  # Store the exclude object
+  
+  #.GlobalEnv[[".Exclude"]][[e_name]] <- e                  # Store the exclude object
+  set_object(e, e_name)
+  
   invisible(data)
 }
 
@@ -133,11 +136,12 @@ exclude <- function(data,
               # of setting a global variable.
   if (is.null(e_name))
     e_name <- get_current_name()
-  e <- .GlobalEnv[[".Exclude"]][[e_name]]
+  e <- get_object(e_name)
   
   e <- update(e, data, what)    # Compute and store an exclusion into the object
   
-  .GlobalEnv[[".Exclude"]][[e_name]] <- e
+  #.GlobalEnv[[".Exclude"]][[e_name]] <- e
+  set_object(e, e_name)
   
   msg <- e$log[length(e$log)]
   if (getOption("exclude.print_messages")) message(msg)
@@ -164,7 +168,7 @@ exclude <- function(data,
 get_exclude <- function(e_name=NULL) {
   if (is.null(e_name))
     e_name <- get_current_name()
-  .GlobalEnv[[".Exclude"]][[e_name]]
+  get_object(e_name)
 }
 
 #' Print the exclude object
@@ -193,7 +197,7 @@ print.exclude <- function(x, ...) {
 dump_exclude <- function(filename, e_name=NULL) {
   if (is.null(e_name))
     e_name <- get_current_name()
-  writeLines(.GlobalEnv[[".Exclude"]][[e_name]]$.log, filename)
+  writeLines(get_object(ename)$.log, filename)
 }
 
 #' Convert an exclude object to tibble
@@ -394,20 +398,33 @@ set_current_name <- function(e_name) {
   .GlobalEnv[[".Exclude"]][[".current_e_name"]] <- e_name
 }
 
+get_object <- function(e_name) {
+  .GlobalEnv[[".Exclude"]][[e_name]]
+}
+
+set_object <- function(object, e_name) {
+  .GlobalEnv[[".Exclude"]][[e_name]] <- object
+}
+
 pop <- function(e_name=NULL) {
   if (is.null(e_name))
     e_name <- get_current_name()
-  e <- .GlobalEnv[[".Exclude"]][[e_name]]
+  e <- get_object(e_name)
   #rm(ename, envir=.GlobalEnv[[".Exclude"]])
-  .GlobalEnv[[".Exclude"]][[e_name]] <- NULL
+  
+  #.GlobalEnv[[".Exclude"]][[e_name]] <- NULL
+  set_object(NULL, e_name)
   e
 }
 
 push <- function(e, e_name=NULL) {
   if (is.null(e_name))
     e_name <- get_current_name()
-  old <- .GlobalEnv[[".Exclude"]][[e_name]]
-  .GlobalEnv[[".Exclude"]][[e_name]] <- e
+  old <- get_object(e_name)
+  
+  #.GlobalEnv[[".Exclude"]][[e_name]] <- e
+  set_object(e, e_name)
+  
   old
 }
 
