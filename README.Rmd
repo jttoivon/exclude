@@ -157,6 +157,16 @@ e2 %>% as_tibble() %>% plot_flow() %>% DiagrammeR::grViz() %>% DiagrammeRsvg::ex
   cat(file = "example.svg")
 ```
 
+A simpler method for displaying or saving plots is with the `plot_exclusions()` function.
+
+```{r, eval=FALSE}
+e2 %>% as_tibble() %>% plot_exclusions()
+# or
+e2 %>% as_tibble() %>% plot_exclusions(filename = "/tmp/plot.svg")
+```
+
+Extensions `.dot`, `.svg` and `.png` are supported.
+
 In addition to exclusions in a dataframe, exclusions in a vector can be tracked as well.
 For that the default statistics has to be modified.
 

@@ -337,6 +337,47 @@ plot.exclude <- function(x, ...) {
   tibble::as_tibble(x) %>% plot_flow() %>% DiagrammeR::grViz()
 }
 
+#' Plot the exclusion diagram
+#'
+#' @param df A dataframe of exclusions.
+#' @param filename A string that tells where the plot will be saved. If the filename is not given
+#' the plot will only be shown. Based on the filename extension, correct format is used.
+#' Supported extensions are: .dot, .svg, .png.
+#'
+#' @returns The plot or the filename it was stored to.
+#' @export
+#' @importFrom tibble as_tibble
+#'
+#' @examples
+#' library(magrittr)
+#' old <- exclude:::pop("default") # Only needed in the help page. Keeps environment clean.
+#' mtcars %>% 
+#' init_exclude() %>%
+#'   dplyr::filter(gear != 3) %>%
+#'   exclude()
+#' e <- get_exclude()
+#' plot_exclusions(tibble::as_tibble(e))
+#' invisible(exclude:::push(old, "default"))  # Only needed in the help page. Restore environment.
+plot_exclusions <- function(df, filename = NULL) {
+  if (is.null(filename)) {
+    return(df %>% plot_flow() %>% DiagrammeR::grViz())
+  } else if (stringr::str_ends(filename, ".svg")) {
+    df %>% plot_flow() %>% DiagrammeR::grViz() %>% DiagrammeRsvg::export_svg() %>%
+      cat(file = filename)
+  } else if (stringr::str_ends(filename, ".dot")) {
+    df %>% plot_flow() %>% cat(file = filename)
+  } else if (stringr::str_ends(filename, ".png")) {
+    tmp_filename <- tempfile()
+    df %>% plot_flow() %>% cat(file = tmp_filename)
+    cmd <- sprintf("dot %s -T png -o %s", tmp_filename, filename)
+    system(cmd)
+    unlink(tmp_filename)
+  } else {
+    stop("Unknown file extension")
+  }
+  return(filename)
+}
+
 # These internal functions are mainly used as helpers in testing
 
 ls <- function() {

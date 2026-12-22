@@ -49,9 +49,9 @@ library(tidyverse)
 #> ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
 #> ✔ dplyr     1.2.1     ✔ readr     2.2.0
 #> ✔ forcats   1.0.1     ✔ stringr   1.6.0
-#> ✔ ggplot2   4.0.3     ✔ tibble    3.3.1
+#> ✔ ggplot2   4.0.5     ✔ tibble    3.3.1
 #> ✔ lubridate 1.9.5     ✔ tidyr     1.3.2
-#> ✔ purrr     1.2.2     
+#> ✔ purrr     1.3.0     
 #> ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
 #> ✖ dplyr::filter() masks stats::filter()
 #> ✖ dplyr::lag()    masks stats::lag()
@@ -184,6 +184,17 @@ e2 %>% plot() %>% DiagrammeRsvg::export_svg() %>% cat(file = "example.svg")
 e2 %>% as_tibble() %>% plot_flow() %>% DiagrammeR::grViz() %>% DiagrammeRsvg::export_svg() %>%
   cat(file = "example.svg")
 ```
+
+A simpler method for displaying or saving plots is with the
+`plot_exclusions()` function.
+
+``` r
+e2 %>% as_tibble() %>% plot_exclusions()
+# or
+e2 %>% as_tibble() %>% plot_exclusions(filename = "/tmp/plot.svg")
+```
+
+Extensions `.dot`, `.svg` and `.png` are supported.
 
 In addition to exclusions in a dataframe, exclusions in a vector can be
 tracked as well. For that the default statistics has to be modified.
