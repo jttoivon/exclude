@@ -8,7 +8,11 @@
 # * The examples still modify the name of the currect exclude object. Fix this. 
 #   Maybe define store_state() and  restore_state() functions.
 # * Why get_exclude() function has different default value for parameter e_name
-#    than functions init_exclude() and exclude()?
+#    than functions init_exclude() and exclude()? That was on purpose,
+#    but should excluded() function change the .current_e_name if e_name is not null?
+# * Use package's namespace instead of global namespace for storing objects.
+
+
 #' A constructor for the exclude class.
 #'
 #' @param data A dataframe on which exclusions will be performed.
@@ -45,18 +49,20 @@ new_exclude <- function(data, statistics) {
 #' update(e, mtcars, "Exclusion") 
 update.exclude <- function(object, data, what, ...) {
   #cat("here\n")
-  stats <- object$statistics(data)
+  stats <- object$statistics(data)    # Compute the statistics
   
   pretty <- function(x) format(x, big.mark=",", trim=TRUE)
   
+  # Statistics of remaining data in string form
   remain <- purrr::imap_chr(stats, function(value, key) glue::glue("{key}={pretty(value)}")) %>% 
     paste(collapse=" ")
+  # Difference of statistics in string form
   diff <- purrr::map_chr(names(stats), 
                          function(key) glue::glue("{key}={pretty(object$old_stats[[key]]-stats[[key]])}")) %>% 
     paste(collapse=" ")
   msg <- glue::glue("{what}: excluded {diff}, remaining {remain}")
   
-  if (is.null(object$df)) {
+  if (is.null(object$df)) {   # If the tibble is not yet created, create a one-row tibble
     object$df <- tibble::as_tibble_row(stats) %>% dplyr::mutate(name=what, .before=1)
   } else {
     object$df <- object$df %>% tibble::add_row(tibble::as_tibble_row(stats) %>% dplyr::mutate(name=what))
@@ -94,9 +100,9 @@ init_exclude <- function(data,
   .GlobalEnv[[".Exclude"]][[".current_e_name"]] <- e_name  # Set the name of the current exclude object
   e <- new_exclude(data, statistics)
   #str(e)
-  e <- update(e, data, what)
+  e <- update(e, data, what)                               # Initial measurement of the statistics
   #str(e)
-  .GlobalEnv[[".Exclude"]][[e_name]] <- e
+  .GlobalEnv[[".Exclude"]][[e_name]] <- e                  # Store the exclude object
   invisible(data)
 }
 
@@ -127,7 +133,7 @@ exclude <- function(data,
     e_name <- .GlobalEnv[[".Exclude"]]$.current_e_name
   e <- .GlobalEnv[[".Exclude"]][[e_name]]
   
-  e <- update(e, data, what)
+  e <- update(e, data, what)    # Compute and store an exclusion into the object
   
   .GlobalEnv[[".Exclude"]][[e_name]] <- e
   
@@ -181,6 +187,7 @@ print.exclude <- function(x, ...) {
   cat(x$log, sep="\n")
 }
 
+# Write the exclusion messages to a file.
 dump_exclude <- function(filename, e_name=NULL) {
   if (is.null(e_name))
     e_name <- .GlobalEnv[[".Exclude"]]$.current_e_name
