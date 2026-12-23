@@ -1,4 +1,4 @@
-# exclude (development version)
+# exclude 0.0.2
 
 * Objects are now stored in a private environment instead of global environment.
 
