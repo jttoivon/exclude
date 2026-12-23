@@ -4,7 +4,7 @@
 \alias{exclude}
 \title{Record the exclusions performed on the dataframe.}
 \usage{
-exclude(data, what = "Exclusion", e_name = NULL)
+exclude(data, what = "Exclusion", e_name = NULL, set_default = FALSE)
 }
 \arguments{
 \item{data}{Dataframe}
@@ -12,6 +12,8 @@ exclude(data, what = "Exclusion", e_name = NULL)
 \item{what}{Exclusion message.}
 
 \item{e_name}{Name of the exclude object. By default the name of the current exclusion object is used.}
+
+\item{set_default}{A boolean. Whether to set the current name to e_name.}
 }
 \value{
 Returns the dataframe invisibly.

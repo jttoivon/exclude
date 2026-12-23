@@ -10,7 +10,8 @@ init_exclude(
   statistics = function(data) {
      list(count = nrow(data))
  },
-  what = "Original data"
+  what = "Original data",
+  set_default = TRUE
 )
 }
 \arguments{
@@ -21,6 +22,8 @@ init_exclude(
 \item{statistics}{A named list of statistic functions.}
 
 \item{what}{Name for the initial dataset.}
+
+\item{set_default}{A boolean. Whether to set the current name to e_name.}
 }
 \value{
 Returns the dataframe invisibly.

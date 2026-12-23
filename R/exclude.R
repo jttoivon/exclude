@@ -7,9 +7,10 @@
 # * Maybe add an option that disables exclude completely
 # * The examples still modify the name of the current exclude object. Fix this. 
 # * DONE Maybe define store_state() and restore_state() functions. Added get_exclude() and set_exclude()
-# * Why get_exclude() function has different default value for parameter e_name
+# * DONE Why get_exclude() function has different default value for parameter e_name
 #    than functions init_exclude() and exclude()? That was on purpose,
 #    but should exclude() function change the .current_e_name if e_name is not null?
+#    Added a set_default option.
 # * DONE Use package's namespace instead of global namespace for storing objects.
 # * Is the reference/value semantics chosen correctly?
 
@@ -82,6 +83,7 @@ update.exclude <- function(object, data, what, ...) {
 #' @param e_name Name of the exclude object.
 #' @param statistics A named list of statistic functions.
 #' @param what Name for the initial dataset.
+#' @param set_default A boolean. Whether to set the current name to e_name.
 #'
 #' @return Returns the dataframe invisibly.
 #' @seealso [exclude()] to log exclusions
@@ -96,10 +98,11 @@ update.exclude <- function(object, data, what, ...) {
 init_exclude <- function(data, 
                          e_name = "default",
                          statistics = function(data) { list(count = nrow(data)) },
-                         what = "Original data") {
+                         what = "Original data",
+                         set_default = TRUE) {
   #force(statistics)
   #.GlobalEnv[[".Exclude"]][[".current_e_name"]] <- e_name  # Set the name of the current exclude object
-  set_current_name(e_name)
+  if (set_default) set_current_name(e_name)
   
   e <- new_exclude(data, statistics)
   #str(e)
@@ -117,6 +120,7 @@ init_exclude <- function(data,
 #' @param data Dataframe
 #' @param what Exclusion message.
 #' @param e_name Name of the exclude object. By default the name of the current exclusion object is used.
+#' @param set_default A boolean. Whether to set the current name to e_name.
 #'
 #' @return Returns the dataframe invisibly.
 #' @seealso [init_exclude()] to start tracking exclusions
@@ -132,11 +136,16 @@ init_exclude <- function(data,
 #' invisible(exclude:::push(old, "default"))  # Only needed in the help page. Restore environment.
 exclude <- function(data,
                     what="Exclusion",
-                    e_name=NULL) {
+                    e_name=NULL,
+                    set_default = FALSE) {
   force(data)   # This is needed to prevent lazy evaluation, which breaks the side-effect
               # of setting a global variable.
-  if (is.null(e_name))
+  if (is.null(e_name)) {
     e_name <- get_current_name()
+  } else {
+    if (set_default) set_current_name(e_name)
+  }
+  
   e <- get_object(e_name)
   
   e <- update(e, data, what)    # Compute and store an exclusion into the object
@@ -182,6 +191,15 @@ get_exclude <- function(e_name=NULL) {
 #' @export
 #'
 #' @examples
+#' library(magrittr)
+#' old <- exclude:::pop("default") # Only needed in the help page. Keeps environment clean.
+#' mtcars %>% 
+#'   init_exclude() %>%
+#'   dplyr::filter(gear != 3) %>%
+#'   exclude()
+#' e <- get_exclude()
+#' set_exclude(e, e_name = "another")
+#' invisible(exclude:::push(old, "default"))  # Only needed in the help page. Restore environment.
 set_exclude <- function(e, e_name, current = FALSE) {
   set_object(e, e_name)
   if (current) set_current_name(e_name)
